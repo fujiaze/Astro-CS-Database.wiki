@@ -3,6 +3,7 @@
 ## 状态
 
 - 精度、NSIDE 和禁止近似规则：**已冻结**
+- support 是否存储及精度：**待确认**（见 Stage1-待确认事项）
 - signal/support 的最终面积归一化公式：**需在 HISS 物理格式前完成冻结**
 
 ## 1. NSIDE
@@ -43,7 +44,8 @@
 | signal 累积 | float64 |
 | support 累积 | float64 |
 | 归一化 | float64 |
-| HISS signal/support | float32 |
+| HISS signal | float32 |
+| HISS support | 待确认 |
 
 ## 3. 数学正确性
 
@@ -54,7 +56,7 @@ Drizzle 必须：
 - 正确处理 pixfrac；
 - 使用高精度球面几何；
 - 保持已冻结的光度/能量语义；
-- 输出连续 support；
+- 累积 support（sumWeight），是否持久化待确认；
 - 不将无覆盖区域写成零信号。
 
 ## 4. 禁止的性能捷径
