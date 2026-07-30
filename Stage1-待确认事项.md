@@ -13,14 +13,9 @@
 5. Metadata 物理编码；
 6. schema fingerprint 的生成方式。
 
-## 暗场优化
+## ~~暗场优化~~（已冻结）
 
-1. \(k\) 的稳健目标函数；
-2. 高频分量提取方法；
-3. 星点/真实结构降权；
-4. \(k\) 合法范围；
-5. 无法可靠估计时的硬失败条件；
-6. Reference 数据和误差门限。
+k = t_light / t_dark，从 FITS 头 EXPTIME 读取。详见 Stage1-校准规范 §6。
 
 ## Drizzle
 
@@ -41,6 +36,7 @@
 - 无 Overscan/裁切/CFA/Master 制作；
 - 标准公式 \((L-D)/F\)；
 - 暗场优化公式 \([L-B-k(D-B)]/F\)；
+- 暗场优化系数 k = t_light / t_dark（**已冻结**）；
 - signal float32；
 - support float32；
 - SNR控制点 float32；
