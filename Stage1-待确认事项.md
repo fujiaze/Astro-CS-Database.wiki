@@ -1,82 +1,104 @@
 # Stage1 待确认事项
 
-本页只记录尚未由用户最终确认的细节。Agent 不得将其自行转为已冻结。
+> 状态：实验待决
 
-## HISS
+本页记录尚未由用户最终确认的工程参数（Decision Queue）。Agent **不得**将其自行转为已冻结默认值。
 
-1. signal/support 的精确 Drizzle 归一化公式；
-2. **support 是否需要存储、以及存储精度**（见下方专题讨论）；
-3. HEALPix Tile 层级和目标未压缩块大小；
-4. Codec：
-   - byte-shuffle + LZ4；
-   - byte-shuffle + Zstandard 低等级；
-5. Tile checksum 算法；
-6. Metadata 物理编码；
-7. schema fingerprint 的生成方式。
+每项格式：
 
-### support 存储问题（待 ChatGPT 讨论）
+- **未决问题**：待决策的内容；
+- **候选**：可选方案；
+- **实验数据路径**：支撑决策的实验数据位置；
+- **Agent 推荐**：Agent 基于实验给出的推荐（**不是决定**）；
+- **风险**：决策可能带来的风险；
+- **状态**：固定为 `WAITING_FOR_USER_DECISION`。
 
-#### 背景
+实验规则见 [[Stage1-性能与实验]]。冻结参数见 [[HISS-格式规范]] §10。
 
-Drizzle 内部已计算 `sumWeight`（覆盖面积比例），问题是要不要写入磁盘、用什么精度。
+## Decision Queue
 
-#### 用户观点
+### DQ-001 默认 codec
 
-- support 不是科学数据，是元数据；
-- 按 Wiki 规定"无覆盖区域不写入"，有 ipix 就说明有数据；
-- 无论 support 值多小，只要写入了就说明有数据；
-- ipix 列表本身已经表达了"有/无数据"；
-- 是否可以用 0/1 布尔掩膜，甚至不存 support？
+- **未决问题**：HISS 子块的默认 codec 选什么？
+- **候选**：RAW（无压缩）/ LZ4 / Zstandard / byte-shuffle + LZ4 / byte-shuffle + Zstandard；
+- **实验数据路径**：`results/raw/codec_*.csv`；
+- **Agent 推荐**：待实验完成后填写；
+- **风险**：默认选错会导致压缩比或解压吞吐不达标，需重新冻结；
+- **状态**：`WAITING_FOR_USER_DECISION`。
 
-#### Agent 观点
+### DQ-002 压缩级别
 
-- support 作为连续值（float32）能区分完整覆盖、部分覆盖、边缘擦过；
-- 可用于评估边缘像素质量（signal 在低覆盖区可能不准）；
-- Drizzle 通量守恒模式下 signal 已乘覆盖权重，可能不需要额外 support；
-- Stage2 停止后，support 作为叠加权重的用途暂不需要；
-- 建议方案 A（不存 support）或方案 C（float32），取决于是否需要边缘质量评估。
+- **未决问题**：使用有级别参数的 codec（如 Zstandard）时默认级别选什么？
+- **候选**：Zstandard level 1 / 3 / 6 / 9 / 19 等不同级别；
+- **实验数据路径**：`results/raw/codec_level_*.csv`；
+- **Agent 推荐**：待实验完成后填写；
+- **风险**：高级别压缩比好但压缩吞吐低，可能影响 Writer 总耗时；
+- **状态**：`WAITING_FOR_USER_DECISION`。
 
-#### 三种方案
+### DQ-003 transform（byte shuffle / delta / varint）
 
-| 方案 | 做法 | 优点 | 缺点 |
-|------|------|------|------|
-| A. 不存 support | HISS 只存 ipix + signal + SNR | 最简单，文件最小 | 无法知道覆盖程度 |
-| B. 布尔掩膜 | uint8(0/1) | 简单 | 与 ipix 列表功能重复 |
-| C. 连续 float32 | 覆盖面积比例 | 能评估边缘质量 | 复杂，当前可能不需要 |
+- **未决问题**：signal / support / bitmap / list 各子块使用什么 transform？
+- **候选**：byte shuffle / delta / varint / 无 transform；
+- **实验数据路径**：`results/raw/transform_*.csv`（按子块类型分别测试）；
+- **Agent 推荐**：待实验完成后填写；
+- **风险**：transform 与 codec 组合不当可能反而降低压缩比或增加解码延迟；
+- **状态**：`WAITING_FOR_USER_DECISION`。
 
-#### 待确认
+### DQ-004 BITMAP / SPARSE 切换阈值
 
-此问题需要与 ChatGPT 讨论后决定。
+- **未决问题**：`BITMAP` 与 `SPARSE_LIST` 之间切换的占用率阈值是多少？
+- **候选**：候选阈值待实验确定（`FULL` 已冻结为严格 100%，不在本项范围）；
+- **实验数据路径**：`results/raw/occupancy_threshold_*.csv`；
+- **Agent 推荐**：待实验完成后填写；
+- **风险**：阈值不当会导致文件变大或读取延迟升高；
+- **状态**：`WAITING_FOR_USER_DECISION`。
 
-## ~~暗场优化~~（已冻结）
+### DQ-005 checksum 算法
 
-k = t_light / t_dark，从 FITS 头 EXPTIME 读取。详见 Stage1-校准规范 §6。
+- **未决问题**：子块 checksum 使用什么算法？
+- **候选**：CRC32 / CRC64 / xxHash / SHA-256 等；
+- **实验数据路径**：`results/raw/checksum_*.csv`；
+- **Agent 推荐**：待实验完成后填写；
+- **风险**：弱算法碰撞概率高，强算法计算开销大；
+- **状态**：`WAITING_FOR_USER_DECISION`。
 
-## Drizzle
+### DQ-006 attachment 对齐
 
-1. 输入像素值的最终物理语义；
-2. footprint 与 output pixel 的面积归一化；
-3. pixfrac 的精确定义；
-4. **support 是否存储及精度**（见上方专题讨论）；
-5. 守恒量和正式误差门限。
+- **未决问题**：attachment 子块的数据对齐策略是什么？
+- **候选**：1 字节（不对齐）/ 4 字节 / 8 字节 / 4096 字节页对齐；
+- **实验数据路径**：`results/raw/alignment_*.csv`；
+- **Agent 推荐**：待实验完成后填写；
+- **风险**：对齐不足影响随机读取性能，对齐过度浪费空间；
+- **状态**：`WAITING_FOR_USER_DECISION`。
 
-## 说明
+### DQ-007 可逆缓存和并行参数
 
-其余内容，尤其以下事项，已经冻结：
+- **未决问题**：Writer / Reader 的可逆缓存大小与并行参数如何设置？
+- **候选**：缓存大小、线程数、Tile 级并行度等组合；
+- **实验数据路径**：`results/raw/parallel_*.csv`；
+- **Agent 推荐**：待实验完成后填写；
+- **风险**：参数不当导致内存超限或并行扩展性差；
+- **状态**：`WAITING_FOR_USER_DECISION`。
 
-- Stage1 only；
-- 单色输入；
-- GUI负责分组和警报；
+## 已冻结项（仅供参考，不在本页决策范围）
+
+以下内容已冻结，不属于待确认事项，列出仅供对照：
+
+- Stage1 only / 单色输入 / 多通道硬报错；
+- GUI 负责分组和警报；
 - 只使用已有 Master；
-- 无 Overscan/裁切/CFA/Master 制作；
-- 标准公式 \((L-D)/F\)；
-- 暗场优化公式 \([L-B-k(D-B)]/F\)；
-- 暗场优化系数 k = t_light / t_dark（**已冻结**）；
-- signal float32；
-- support 存储及精度 **待确认**；
-- SNR控制点 float32；
-- 自动 NSIDE 1–2×过采样；
-- 显式 NSIDE 默认接受；
+- 无 Overscan / 裁切 / CFA / Master 制作；
+- 三种 Dark 校准路径（A / B / C）及回退规则；
+- signal float32 小端无损；
+- support `uint8 round(255*S)`；
+- SNR 控制点 `local_ipix:uint32` + `snr:float32`；
+- 自动 NSIDE 1～2×过采样，上限 `2^22`；
+- 显式 NSIDE 直接采用；
 - Drizzle 不允许低精度近似；
-- 功能完成后先做性能分析；
+- 球面边界用真实 HEALPix 边界 + Girard 定理；
+- 子块目录项字段；
+- 容器无 Footer / 原子提交 / 显式小端 / 64 位 offset；
+- 必须支持 RAW codec；
 - 710 必须由用户明确批准。
+
+详见各冻结页面：[[Stage1-范围与架构]]、[[Stage1-校准规范]]、[[PlateSolve-PSF-测光规范]]、[[Stage1-Drizzle规范]]、[[HISS-格式规范]]、[[Stage1-CLI接口]]。
