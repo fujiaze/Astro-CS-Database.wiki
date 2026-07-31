@@ -1,15 +1,15 @@
-## AstroCS
-
-- [[首页|Home]]
-- [[Stage1 范围与架构|Stage1-范围与架构]]
-- [[Stage1 校准规范|Stage1-校准规范]]
-- [[PlateSolve PSF 测光规范|PlateSolve-PSF-测光规范]]
-- [[Stage1 Drizzle 规范|Stage1-Drizzle规范]]
-- [[HISS 格式规范|HISS-格式规范]]
-- [[Stage1 浏览器检查|Stage1-浏览器检查]]
-- [[Stage1 验收与测试|Stage1-验收与测试]]
-- [[Stage1 性能与实验|Stage1-性能与实验]]
-- [[Stage1 待确认事项|Stage1-待确认事项]]
-- [[Stage1 CLI 接口|Stage1-CLI接口]]
-- [[Stage1 开发治理|Stage1-开发治理]]
-- [[Wiki 本地推送说明|Wiki-本地推送说明]]
+- [首页](Home)
+- [Stage1范围与架构](Stage1-范围与架构)
+- [Stage1校准规范](Stage1-校准规范)
+- [PlateSolve、PSF与测光](PlateSolve-PSF-测光规范)
+- [Drizzle规范](Stage1-Drizzle规范)
+- [HISS格式](HISS-格式规范)
+- [CLI接口](Stage1-CLI接口)
+- [Browser检查](Stage1-浏览器检查)
+- [验收与测试](Stage1-验收与测试)
+- [性能与实验](Stage1-性能与实验)
+- [工程治理](Stage1-开发治理)
+- [工程包与交付包](工程包与交付包规范)
+- [Wiki同步](Wiki-同步规范)
+- [未决事项](Stage1-待确认事项)
+- [项目状态](Project_Status)

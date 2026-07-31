@@ -1,264 +1,177 @@
-# HISS 格式规范
+# HISS格式规范
 
-> 状态：冻结
+## 1. 数据语义
 
-本页定义 HISS（HEALPix Indexed Spherical Storage）格式：单帧 Stage1 正式球面数据库的容器布局、Tile 层级、Occupancy、子块目录、元数据与压缩策略。
+HISS保存单帧Stage1结果：
 
-HISS 是单帧 Stage1 的正式球面数据库，**不是调试缓存，也不是 PipelineFrame 快照**。
+- signal：Gaia积分校准后的累计相对通量，float32；
+- support：0到1几何覆盖率量化为uint8；
+- occupancy：FULL、BITMAP或SPARSE LIST；
+- SNR controls：稀疏控制点；
+- HEALPix：NESTED、ICRS。
 
-相关页面：[[Stage1-范围与架构]]、[[Stage1-Drizzle规范]]、[[Stage1-浏览器检查]]、[[Stage1-待确认事项]]、[[Stage1-性能与实验]]。
+不同NSIDE不在Stage1中讨论叠加；Stage2后续适配本规范。
 
-## 1. 球面索引
+## 2. 容器结构
 
-### 1.1 ordering 与坐标系
+采用XISF式单体容器思想：
 
-- HISS **只使用 NESTED ordering**；
-- 所有 `ipix` 均为 NESTED 编号；
-- 天球坐标系当前**固定为 ICRS**；
-- 外部 RING 只能在**边界适配器**转换，HISS **不维护双格式**；
-- HISS 空间定位由 `NSIDE + NESTED ipix + ICRS` 完成。
-
-### 1.2 无覆盖区域
-
-- 无覆盖区域**不写入**；
-- **不用 signal=0 表示无数据**。
-
-## 2. Tile 层级
-
-### 2.1 定义
-
-Tile 是一个 NESTED 父像素及其叶像素后代。
-
-```
-d = min(9, log2(NSIDE / 16))
-NSIDE_tile = NSIDE / 2^d
+```text
+固定签名块
+→ 文件前部完整二进制Header
+→ attachment子块
 ```
 
-### 2.2 硬规则
+- Header是唯一权威目录；
+- 不使用Footer；
+- 不使用Checkpoint；
+- 不支持断点续写；
+- 先流式写入临时数据池；
+- 全部完成后生成Header和`.partial`；
+- flush后原子替换正式文件。
 
-- Tile 父级 NSIDE **不低于 16**；
-- 每 Tile 最多 `4^9 = 262144` 个叶像素；
-- 一个 Tile 的叶像素数**严格为 `4^d`**（不是全天下父级像素总数）；
-- Tile 特征角尺度最大约 `3.7°`；
-- 支持约 `0.1″` 到 `1°` 输入尺度。
+## 3. 固定签名块
 
-## 3. 主信号（signal）
+固定前导必须显式小端序，不得使用主机端序`memcpy`。
 
-### 3.1 类型
+建议规范字段：
 
-- IEEE 754 binary32（float32）；
-- 小端存储；
-- **无损存储**（解压后逐位恢复原始 float32）。
-
-### 3.2 禁止
-
-- 不允许 uint16 / uint8 量化；
-- 不允许半精度；
-- 不允许截断尾数；
-- 不允许误差界限有损压缩。
-
-### 3.3 单位语义
-
-- `BUNIT = ASTROCS_RELATIVE_FLUX`；
-- 表示已进入统一相对测光坐标；
-- **不宣称绝对物理通量单位**；
-- `PHOTAPPL = TRUE`（测光比例已应用）。
-
-详见 [[PlateSolve-PSF-测光规范]]、[[Stage1-Drizzle规范]]。
-
-## 4. Support
-
-### 4.1 公式与语义
-
-```
-S_p = (Σ_j a_jp) / A_p
+```text
+magic[8]       = HISS0100
+header_length  = uint32 little-endian
+feature_flags  = uint32 little-endian
 ```
 
-- **只表示单帧有效 drop 对目标 HEALPix 像素的几何覆盖比例**；
-- **不包含** SNR、曝光时间、测光比例或质量权重；
-- 合法范围 `0 ~ 1`。
+`0100`是容器布局标识，不是用户可见产品v1/v2路线。
 
-### 4.2 数值规则
+Reader必须利用`header_length`严格限制Header解析范围。
 
-- 内部 float64 累计；
-- **仅浮点误差级轻微超限允许钳制**；
-- **明显超过 1 必须报错**，不能静默钳制；
-- 目标像素面积非法时**必须报错**，不能回退到虚构值。
+## 4. Header
 
-### 4.3 HISS 编码（已冻结）
+Header采用可扩展二进制TLV或等效可跳过结构，至少包含：
 
-- HISS 编码为 `uint8 round(255 * S)`；
-- 读取为 `q / 255`。
+- schema fingerprint；
+- HEALPix/Drizzle科学定义；
+- FITS风格精简观测字段；
+- Tile目录；
+- 子块目录；
+- 必需功能标志。
 
-## 5. SNR 控制点
+未知可选记录可跳过；未知必需记录必须拒绝。
 
-### 5.1 单控制点结构
+JSON可以作为可选人类可读附件，但不得成为容器解析和科学语义的唯一权威。
 
-每个控制点只保存：
+## 5. Tile
 
-| 字段 | 类型 |
-|---|---|
-| `local_ipix` | uint32 |
-| `snr` | float32 |
+Tile对应一个NESTED父像素。
 
-### 5.2 子块级元数据
+\[
+d=\min\left(9,\log_2\frac{NSIDE}{16}\right)
+\]
 
-SNR 子块级元数据**只保存一次**：
+\[
+NSIDE_{\mathrm{tile}}=\frac{NSIDE}{2^d}
+\]
 
-- `estimator_id`；
-- `sampling_scale`；
-- `count`。
+每Tile叶像素数：
 
-### 5.3 硬规则
+\[
+n_{\mathrm{leaf}}=4^d=
+\left(\frac{NSIDE}{NSIDE_{\mathrm{tile}}}\right)^2
+\]
 
-正式 Stage1 必须：
+不得错误使用全天天区像素总数`12*tile_nside²`。
 
-- 将控制点天球位置转换为当前 NSIDE NESTED `ipix`；
-- 再拆分为 Tile `parent_ipix` 与 `local_ipix`；
-- 写入对应 Tile 的 SNR 子块。
+## 6. Occupancy
 
-**不得在正式路径中传空指针后忽略 SNR。**
+### FULL
 
-## 6. Occupancy 布局
+只允许：
 
-### 6.1 三种布局
+\[
+n_{\mathrm{valid}}=n_{\mathrm{leaf}}
+\]
 
-| 布局 | 条件 |
-|---|---|
-| `FULL` | **仅当** `valid_count == leaf_count`，即 100% 叶像素存在 |
-| `BITMAP` | 部分覆盖且适合位图 |
-| `SPARSE_LIST` | 低占用率，保存局部索引 |
+占用率99.9%也不能标记FULL。
 
-### 6.2 硬规则
+### BITMAP
 
-- `FULL` **不能使用 80% 等近似阈值**，必须严格 100%；
-- `BITMAP` / `SPARSE` 下 signal / support 只保存有效像素的紧凑序列；
-- Reader 展开后的数组与紧凑数组索引**必须明确区分**；
-- **Writer 自动选择布局，用户和 GUI 不配置**。
+- 1 bit表示一个潜在叶像素；
+- signal/support仅紧凑保存有效像素；
+- occupancy子块是解码必需子块。
 
-### 6.3 未冻结项
+### SPARSE LIST
 
-`BITMAP` / `SPARSE` 切换阈值**尚未冻结**，只能实验汇报。详见 [[Stage1-待确认事项]]、[[Stage1-性能与实验]]。
+- 保存升序local_ipix；
+- signal/support仅紧凑保存对应有效像素；
+- occupancy子块是解码必需子块。
 
-## 7. 子块与容器
+Writer不得硬编码未经批准的占用率阈值。应在当前明确配置的codec/transform下构造可选布局，比较完整实际存储大小并选择最小者，使用确定性tie-break规则。
 
-### 7.1 Tile 子块组成
+## 7. 独立子块
 
-每个 Tile 包含独立可寻址子块：
+至少支持：
 
-- `occupancy`（**FULL 时省略**）；
-- `signal`；
-- `support`；
-- SNR controls；
-- 未来可选扩展。
+- OCCUPANCY；
+- SIGNAL；
+- SUPPORT；
+- SNR_CONTROLS；
+- 可选扩展子块。
 
-### 7.2 子块目录项字段（已冻结）
+每个子块目录项必须独立携带：
 
-每个子块目录项**必须**包含：
+- block_type和扩展type ID；
+- required/optional；
+- absolute offset；
+- compressed_size；
+- transform_size；
+- decoded_size；
+- codec_id；
+- transform_id；
+- checksum_type；
+- checksum。
 
-| 字段 | 说明 |
-|---|---|
-| `block_type` | 子块类型 |
-| `required` / `optional` flags | 必需 / 可选标志 |
-| 64 位文件 `offset` | 子块在文件中的偏移 |
-| `compressed_size` | 压缩后大小 |
-| `uncompressed_size` | 压缩前大小 |
-| `codec_id` | 解码器标识 |
-| `transform_id` | 变换标识 |
-| `checksum_type` | 校验和类型 |
-| `checksum` | 校验和 |
+不同Tile和不同类型子块可以使用不同codec/transform。
 
-### 7.3 解码权威性
+## 8. 压缩
 
-- 同一 HISS 内不同子块**允许不同 codec / transform**；
-- 实际解码**以子块目录项为权威**；
-- 文件级默认字段**不能替代子块声明**；
-- 未知可选块**可跳过**；
-- 未知必需块**必须拒绝**。
+- RAW必须支持；
+- codec与transform按子块声明；
+- 压缩无收益时必须回退RAW；
+- 回退后目录项必须准确反映真实存储；
+- 未知codec出现在必需子块时必须拒绝；
+- codec、transform、压缩级别、checksum和对齐默认值尚未冻结，只能通过C++实验汇报。
 
-## 8. 容器布局
+## 9. 严格Reader校验
 
-### 8.1 整体结构
+Reader必须拒绝：
 
-参考 XISF 单体思路：
+- Header越界或长度不合法；
+- attachment偏移越界、重叠或溢出；
+- 重复Tile或重复必需子块；
+- 非二次幂NSIDE；
+- 非NESTED ordering；
+- 非ICRS坐标系；
+- tile_nside与NSIDE关系错误；
+- pixfrac非法；
+- 缺少signal/support；
+- BITMAP/SPARSE缺少occupancy；
+- occupancy与紧凑数组长度不一致；
+- 未知必需TLV、子块、codec或transform；
+- HISS signal不是已应用测光的相对通量；
+- checksum或解压长度错误。
 
-```
-固定签名 (magic)
-  → 文件前部完整二进制 Header / 目录
-  → 独立 attachment 子块
-```
+不得对未知occupancy或非法网格退化成“尽量读取”。
 
-### 8.2 硬规则
+## 10. 元数据
 
-- **Header 是唯一权威目录**；
-- **不设置 Footer、Checkpoint 或断点续写**；
-- 先将压缩子块**流式写入临时数据池**并释放 Tile 内存；
-- 全部完成后生成 Header，组装 `.partial`；
-- 校验、flush 后**原子提交正式 `.hiss`**；
-- **不能把所有 Tile 的压缩数据长期保存在内存**；
-- Windows 等平台**不能先删除旧正式文件再 rename**，必须采用安全原子替换或不破坏旧文件的等效策略；
-- 所有数值按**显式小端序**写入，Reader 不依赖本机端序；
-- 大文件定位使用**真正的 64 位 seek / offset**。
+只保留：
 
-## 9. 元数据
+- 传统FITS常用观测/仪器字段；
+- HEALPix/Drizzle必要字段；
+- Gaia测光比例与系统；
+- 校准模式和最终Dark系数；
+- 容器和子块解析必需字段；
+- 软件构建与必要HISTORY。
 
-### 9.1 必须表达
-
-至少需要表达：
-
-- 容器 magic / schema / header length / feature flags；
-- `NSIDE` / `NESTED` / `ICRS` / `tile_nside`；
-- `pixfrac` / Drizzle kernel；
-- signal / support 类型与语义；
-- `BUNIT = ASTROCS_RELATIVE_FLUX`；
-- Gaia 测光比例已应用及实际比例（`PHOTAPPL = TRUE`）；
-- `DATE-OBS` / `EXPTIME` / `FILTER` 等传统 FITS 字段；
-- 请求 / 实际 Dark 模式与最终系数；
-- Master 标识；
-- 必要 HISTORY。
-
-### 9.2 不保存
-
-- **不保存完整 WCS/SIP**（WCS/SIP 只用于 Stage1 内部映射）。
-
-详见 [[Stage1-校准规范]] §5、[[PlateSolve-PSF-测光规范]] §5。
-
-## 10. 压缩与工程参数
-
-### 10.1 已冻结
-
-- 每子块**独立 `codec_id` / `transform_id`**；
-- **必须支持 RAW**（不压缩）；
-- 压缩无收益可**回退 RAW**；
-- Reader 根据子块声明解码；
-- 未知 codec 出现在必需块时**拒绝**。
-
-### 10.2 尚未冻结（Agent 不得自行定案）
-
-以下参数**尚未冻结**，只能用 C++ 实验并汇报，**不得自行冻结为默认值**：
-
-- 默认 codec；
-- 压缩级别；
-- signal / support / bitmap / list 的 transform；
-- BITMAP / SPARSE 阈值；
-- checksum 算法；
-- 数据块对齐。
-
-详见 [[Stage1-待确认事项]]、[[Stage1-性能与实验]]。
-
-## 11. 完整性
-
-必须包括：
-
-- 固定 Magic；
-- 明确字节序（显式小端）；
-- schema fingerprint 或等价布局识别；
-- Header 长度；
-- Tile 目录位置；
-- 块长度；
-- 块类型；
-- 每块校验；
-- 原子写入或临时文件完成后替换；
-- 截断文件和损坏块的明确错误。
-
-文件内部布局识别不等于维护 HISS v1/v2 产品路线。
+不保存完整输入WCS/SIP，不建立大型状态数据库。
