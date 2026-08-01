@@ -1,36 +1,48 @@
 # AstroCS Wiki
 
-本 Wiki 是 AstroCS 的唯一权威设计来源。
+本Wiki是AstroCS全部冻结设计、当前状态和未决事项的唯一权威来源。
 
-## 当前阶段
+## 当前范围
 
-当前只完成和验收 **Stage1**：
+当前只实现和验收Stage1：
 
 ```text
-单色 Light
-→ 三选一校准
-→ PlateSolve
-→ 复用同一批星点做 PSF
-→ Gaia BP/RP 光谱积分测光校准
-→ 稀疏 SNR 控制点
-→ 确定 NSIDE
-→ HEALPix Drizzle
-→ HISS
+单色Light → 三选一校准 → PlateSolve → 复用星点做PSF
+→ Gaia BP/RP光谱积分测光校准 → 稀疏SNR控制点
+→ 自动或显式NSIDE → HEALPix Drizzle → HISS
 ```
 
-Stage2 当前不参与设计约束，后续必须适配最终 Stage1/HISS，而不是反向限制 Stage1。
+Stage2不参与本轮，不得反向限制Stage1。
+
+## R04审核结论（2026-08-01）
+
+R04交付状态为`REVIEW_REJECTED`，不得合并main。
+
+核心原因：
+
+- R04实验中PRECISE通量相对误差中位数约33.239，即约3324%，最大约1.11×10^13，不能作为FAST参考；
+- FAST实验源码缺失关键`benchmark_precise_fast.cpp`和`fast_overlap.cpp`，无法复建和完整审查；
+- 正式Orchestrator自动NSIDE仍使用错误常数和仅CD矩阵路径，没有调用完整WCS/SIP自适应实现；
+- PRECISE几何仍依赖固定采样与经验候选缓冲，不满足误差受控和不漏选要求；
+- 交付的测试、报告和源码存在旧版本冲突，不能证明完整Stage1零失败。
 
 ## 当前实现状态
 
-- 当前上传修复交付未通过审核。
-- PRECISE Drizzle 仍存在几何、候选像素、NSIDE、测光契约等阻断问题。
-- HISS Reader/Writer 仍存在容器、occupancy、RAW 回退和严格校验问题。
-- FAST Drizzle 尚未进入正式代码，只允许在独立实验分支开发。
-- 在下一次审核通过前，任何 Agent 不得把上述模块标记为已完成或可合并。
+- Stage1科学设计：`FROZEN_DESIGN`
+- HISS科学/容器设计：`FROZEN_DESIGN`
+- HISS当前实现：`REVIEW_REJECTED`
+- PRECISE Drizzle当前实现：`REVIEW_REJECTED`
+- 自动NSIDE正式链路：`REVIEW_REJECTED`
+- Browser当前实现：`IMPLEMENTED_UNREVIEWED`
+- FAST Drizzle R04实验：`REVIEW_REJECTED`
+- Stage2：`OUT_OF_SCOPE`
+
+R05必须先恢复PRECISE科学基线，验收通过后才允许重新解释FAST实验。
 
 ## Wiki治理
 
-- 已冻结设计只写在 Wiki。
-- 控制包、审计报告和实验报告不得形成并列规范。
-- 每次交付必须包含完整、最新、无历史副本的本地 Wiki。
-- 本地 Wiki 与在线 Wiki 必须保持同步；无法同步时必须明确标记。
+- 已冻结内容只写在Wiki；
+- Agent每次先更新本地Wiki，再执行代码；
+- 每次交付完整最新Wiki并证明与在线Wiki一致；
+- 控制包、报告和源码注释不得成为并列规范；
+- Agent不得自行标记`REVIEW_ACCEPTED`。

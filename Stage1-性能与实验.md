@@ -1,48 +1,17 @@
 # Stage1性能与实验
 
-## 1. 先正确后性能
+## 原则
 
-PRECISE功能和数据契约必须先正确。性能优化不能改变数学语义。
+先正确后性能。PRECISE必须是可信科学基线；错误PRECISE上的FAST速度/误差数据无决策价值。
 
-## 2. 必须实测
+## 构建
 
-最终提交前提供：
+PRECISE/reference/test禁止`-ffast-math`。FAST可把相关编译优化作为独立候选变量实验，但必须与标准IEEE构建分别报告，不能混淆。
 
-- 各Stage wall time、CPU time、峰值RSS和I/O；
-- Drizzle候选查询、边界生成、相交、累加和归并耗时；
-- HISS压缩、写入、读取和随机Tile延迟；
-- Browser打开、首Tile、首帧和连续读取；
-- 测试机器、编译器、构建类型、线程数和数据哈希。
+## C++实验
 
-估算值不能冒充实测值。
+必须交付完整源码和构建脚本，保存原始JSON/CSV、命令、返回码、wall/CPU/RSS、线程、数据哈希。报告包括通量、signal/support、质心/PSF、候选漏选、极区/畸变/大像素、小pixfrac和线程扩展。
 
-## 3. 未决工程实验
+## R04
 
-以下只能实验并汇报：
-
-- codec；
-- transform；
-- 压缩级别；
-- checksum；
-- 对齐；
-- occupancy候选布局性能；
-- 内存池和线程数；
-- FAST算法、网格和误差预算。
-
-实验必须使用C++和生产路径，保存原始CSV/JSON和完整命令。
-
-## 4. FAST/PRECISE对比
-
-必须报告：
-
-- 加速比；
-- 每drop和整帧通量误差；
-- signal绝对/相对误差分布；
-- support差异；
-- 质心、FWHM和PSF差异；
-- 候选漏选数；
-- 极区、强畸变、大像素和小pixfrac结果；
-- CPU、RSS和线程扩展；
-- PRECISE收敛基线。
-
-Agent只能提出推荐，不能冻结或合并。
+R04数据仅作为失败诊断：PRECISE基线严重失真、FAST无净加速，禁止用于冻结。

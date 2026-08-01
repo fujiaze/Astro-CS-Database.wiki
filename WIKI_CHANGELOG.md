@@ -26,3 +26,8 @@
 - 新增 DQ-007~DQ-008: PRECISE 实现参数 (容差/独立参考)
 - 新增 DQ-009~DQ-012: FAST Drizzle 参数 (算法/近似/误差/加速比)
 - 所有参数标记为 UNFROZEN, 待用户与 ChatGPT 审核后冻结
+
+## 2026-08-01 R05审核更新
+- R04交付标记REVIEW_REJECTED。
+- PRECISE通量基线失败，FAST实验失效。
+- 增加正式自动NSIDE、PRECISE、HISS三长度/科学TLV、完整测试和astro_toolkit规则。

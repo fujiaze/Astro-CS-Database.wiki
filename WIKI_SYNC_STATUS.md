@@ -1,7 +1,3 @@
-status: SYNCED
-local_snapshot_id: e622343
-online_revision: e622343
-sync_time: 2026-08-01
-method: git push to https://github.com/fujiaze/Astro-CS-Database.wiki.git
-verification: git push origin master succeeded (6f06a2d..e622343)
-failure_reason:
+status: NOT_SYNCED
+reason: 本控制包生成后的Wiki尚待Agent同步本地与在线仓库
+required_action: Agent开始任务后先同步本包完整Wiki，并以fetch后commit与页面SHA-256复核
