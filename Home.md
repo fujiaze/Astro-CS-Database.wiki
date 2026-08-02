@@ -1,11 +1,22 @@
 # AstroCS Wiki
 
-本 Wiki 是 AstroCS 当前全部冻结设计、边界、接口语义和审核状态的唯一权威来源。其他工程文档只负责本轮任务、实验和验收。
+本 Wiki 是 AstroCS 当前全部权威设计、冻结约定和工程状态的唯一来源。工程包中的控制文档只规定本轮执行方法，不另立科学规范。
 
-当前聚焦 Phase1/Stage1：单色校准、PlateSolve、PSF、Gaia 光谱积分测光校准、稀疏 SNR、HEALPix Drizzle、HISS 和 HISS Browser。Stage2 暂不修改。
+## 当前阶段
 
-当前状态：R06 交付经审核未通过；R07 正在恢复 PRECISE 几何可信性并重做 FAST 实验。
+**Stage1 历史归并与 Phase1 闭合。**
 
-## R08审核状态
+当前优先级：将旧 Stage1/PRECISE/FAST 分支的 commit 历史安全归入 `main`；删除旧分支恢复单一主线；暂停 FAST；在 `main` 完成可靠 Phase1；完成后再单独研究 FAST。
 
-R07 PRECISE与FAST均未通过科学审核，`experiment/fast-drizzle-r06`不得整体合并main。当前唯一状态以`Project_Status.md`和`Drizzle.md`为准。
+## 当前长期分支
+
+- `main`
+- ACR 独立分支
+
+不得再保留编号化 Stage1、PRECISE、FAST 或 integration 分支。
+
+## Phase1目标链
+
+单色 Light → 选定校准路径 → PlateSolve → 复用同一星点检测结果进行 PSF → Gaia 光谱积分测光校准 → 稀疏 SNR 控制点 → 自动或显式 NSIDE → PRECISE HEALPix Drizzle → HISS → Reader/Browser 验证。
+
+Stage2不在本阶段范围。
