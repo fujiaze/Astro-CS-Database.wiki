@@ -2,16 +2,25 @@
 
 ## 原则
 
-先正确后性能。PRECISE必须是可信科学基线；错误PRECISE上的FAST速度/误差数据无决策价值。
+实验必须使用C++和生产接口，保留原始数据。Agent只能推荐，不能冻结。
 
-## 构建
+## R05实验状态
 
-PRECISE/reference/test禁止`-ffast-math`。FAST可把相关编译优化作为独立候选变量实验，但必须与标准IEEE构建分别报告，不能混淆。
+R05 FAST数据不可用于决策：
 
-## C++实验
+- 0.1″、0.5″、1″均错误使用NSIDE=32768；
+- 图像仅16—64像素、无SIP；
+- PRECISE基准在1°极区失败；
+- FAST仍有候选漏选；
+- support指标使用未归一化面积。
 
-必须交付完整源码和构建脚本，保存原始JSON/CSV、命令、返回码、wall/CPU/RSS、线程、数据哈希。报告包括通量、signal/support、质心/PSF、候选漏选、极区/畸变/大像素、小pixfrac和线程扩展。
+因此R05的12.37×和0.02%仅作为无效预实验记录，不进入默认值决策。
 
-## R04
+## R06要求
 
-R04数据仅作为失败诊断：PRECISE基线严重失真、FAST无净加速，禁止用于冻结。
+- 正确NSIDE；
+- 强SIP、极区、face边界、RA跨界；
+- 候选漏选严格为0；
+- 最终signal、归一化support、uint8 support、质心/FWHM；
+- wall/CPU/RSS和代表性大图/Tile；
+- 原始JSONL/CSV与差分图。
