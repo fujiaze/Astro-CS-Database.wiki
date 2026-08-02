@@ -1,26 +1,40 @@
 # Drizzle
 
-## 共同语义
+## 冻结共同语义
 
-- `0 < pixfrac <= 1`。
-- 标准 drop：线性尺寸乘 pixfrac，面积乘 pixfrac²，源像素总信号不变。
-- 完整 WCS/SIP 映射到球面。
-- HISS signal 为累计通量：`Fp = Σ Lj * a_jp / A_j_drop`。
-- support 为几何覆盖比例：`Sp = Σ a_jp / Ap`，最终 uint8 `round(255*S)`。
-- 坐标、边界、面积和累加使用 float64；最终 signal float32。
+- `0 < pixfrac <= 1`；
+- 标准drop：线性尺寸乘pixfrac、面积乘pixfrac²，源像素总信号不变；
+- 完整WCS/SIP映射到球面；
+- signal为累计通量 `Fp = Σ Lj*a_jp/A_j_drop`；
+- support为几何覆盖 `Sp = Σa_jp/A_p`，存储为uint8；
+- 几何与累计使用float64，最终signal float32；
+- NESTED和已冻结NSIDE语义不因FAST/PRECISE改变。
 
 ## PRECISE
 
-PRECISE 是科学参考。对于未被有效域截断的每个 drop：
+PRECISE是科学参考，当前实现未通过审核。必须满足：
 
-- 候选集必须包含所有真实相交 HEALPix 像素；
-- `Σ a_jp` 必须在明确误差门内等于 `A_j_drop`；
-- 不允许把 5–12% 误差称为球面固有效应；
-- 不能通过放宽测试、跳过极区或标记 Known Limitation 通过验收；
-- 源 WCS 曲边和 HEALPix 曲边必须按误差收敛自适应逼近，不能使用与输出尺度无关的固定绝对阈值作为最终方案。
+- 原始面积和通量闭合相对误差 `<1e-10`；
+- 独立集合参考证明候选false negative为0；
+- 源曲边和HEALPix曲边按尺度相关误差预算自适应逼近；
+- 不得用最终归一化掩盖原始几何误差；
+- 不得把失败降级为Known Limitation后计作通过。
 
-## FAST
+R07结果最大通量误差2.92e-5、面积误差5.60e-5，故仍为BLOCKED。
 
-产品方向冻结为 FAST/PRECISE 两模式，最终默认 FAST，但在审核通过前 FAST 仅是实验分支。
+## FAST v1
 
-FAST 只允许近似局部边界和重叠积分；不得改变 NSIDE、NESTED、pixfrac、累计通量、support 和 Gaia 测光语义。候选查询不得漏选。每个 drop 需要报告归一化前闭合误差，并保证最终通量守恒。具体算法、参数和误差门需 C++ 实验后由用户批准。
+`FAST_GNOMONIC_2D`实验失败：高NSIDE无速度优势，低NSIDE误差不可接受。禁止接入生产或设为默认。
+
+## FAST v2方向
+
+继续保留FAST/PRECISE双模式产品方向，但FAST v2只允许在独立C++实验中开发：
+
+- 块级WCS/SIP近似与误差界；
+- HEALPix Tile几何和权重模板缓存；
+- 常见候选拓扑专用路径；
+- 保守候选查询；
+- 病态场景自动回退PRECISE；
+- 报告归一化前几何误差和最终科学误差。
+
+具体算法、参数和默认状态均未冻结。

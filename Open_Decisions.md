@@ -1,11 +1,7 @@
 # Open Decisions
 
-以下项目未冻结，Agent只能实验并汇报：
-
-- PRECISE 边界自适应算法的具体实现和误差控制参数；
-- 候选像素保守查询的最终实现；
-- FAST 局部近似算法和参数；
-- FAST 允许误差门和适用范围；
-- HISS 各子块 codec、transform、checksum、对齐和 occupancy 切换阈值。
-
-已冻结科学语义不得因现有代码方便而修改。
+1. HISS I/O候选是否通过独立故障注入并可进入main。
+2. 自动NSIDE候选在独立参考、真实WCS/SIP和property tests后是否可进入main。
+3. PRECISE如何达到<1e-10闭合及候选零漏选证明。
+4. FAST v2的块大小、LUT分辨率、误差预算和回退阈值；仅实验后由用户批准。
+5. 非FAST候选最终合并范围；Agent无权自行合并main。
