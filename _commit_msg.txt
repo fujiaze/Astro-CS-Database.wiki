@@ -1,6 +1,0 @@
-docs(wiki): Stage1归并+Phase1闭合验证结果同步
-
-- Project_Status: 阻断项→已验证通过（PRECISE 8.31e-13<1e-10, HISS 279/279, NSIDE 22/22, Stage1单帧调用链验证）
-- 移除-ffast-math编译标志修复
-- FAST仅存档不进生产确认
-- 8个旧分支已归并main并删除
