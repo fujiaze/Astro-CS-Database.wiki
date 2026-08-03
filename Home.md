@@ -1,22 +1,26 @@
 # AstroCS Wiki
 
-本 Wiki 是 AstroCS 当前全部权威设计、冻结约定和工程状态的唯一来源。工程包中的控制文档只规定本轮执行方法，不另立科学规范。
+本Wiki是唯一权威设计与状态来源。
 
 ## 当前阶段
 
-**Stage1 历史归并与 Phase1 闭合。**
+Phase1继续闭合，但执行方式改为：
 
-当前优先级：将旧 Stage1/PRECISE/FAST 分支的 commit 历史安全归入 `main`；删除旧分支恢复单一主线；暂停 FAST；在 `main` 完成可靠 Phase1；完成后再单独研究 FAST。
+合成数据逐模块  
+→ 合成数据组合链  
+→ 单帧真实数据  
+→ HISS Reader/Browser  
+→ 性能剖析
 
-## 当前长期分支
+当前不运行批量真实数据，不运行710帧回归。
 
-- `main`
-- ACR 独立分支
+## 唯一生产入口
 
-不得再保留编号化 Stage1、PRECISE、FAST 或 integration 分支。
+所有正式Stage1运行只能通过编排器入口完成。子模块不再提供生产Python封装或独立Python CLI。
 
-## Phase1目标链
+## 精度模式
 
-单色 Light → 选定校准路径 → PlateSolve → 复用同一星点检测结果进行 PSF → Gaia 光谱积分测光校准 → 稀疏 SNR 控制点 → 自动或显式 NSIDE → PRECISE HEALPix Drizzle → HISS → Reader/Browser 验证。
+- 默认：IEEE 754 binary32，全链路FP32；
+- 高精度：IEEE 754 binary64，全链路FP64。
 
-Stage2不在本阶段范围。
+FAST暂停；ACR独立。
