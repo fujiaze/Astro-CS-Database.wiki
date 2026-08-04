@@ -1,30 +1,7 @@
 # HISS
 
-## 容器
+模式相关字段至少包括signal dtype、SNR value dtype、precision_mode和numeric_schema_version。support仍为uint8，occupancy与索引仍为整数。
 
-采用XISF式单体容器：固定签名 → 文件前部完整二进制Header → 独立attachment子块。Header是唯一权威目录，不设置Footer、Checkpoint和断点续写。
+Reader必须提供FP32/FP64对称的tile读取和pixel查询。Browser读取文件dtype并调用对应API，不得把FP64静默转换成FP32。
 
-写入：子块流式写临时池 → 生成Header → 组装 `.partial` → 完整性验证与OS级同步 → 原子替换正式 `.hiss`。
-
-## HEALPix与Tile
-
-- NESTED；ICRS；
-- 每个Tile对应一个NESTED父像素；
-- 每Tile最多 \(4^9=262144\) 个叶像素；
-- Tile父级NSIDE不低于16。
-
-## Occupancy
-
-- FULL：仅100%叶像素存在；
-- BITMAP：中高占用部分覆盖；
-- SPARSE LIST：低占用部分覆盖。
-
-BITMAP和SPARSE的signal/support只保存有效像素，并由occupancy恢复位置。
-
-## 独立子块
-
-至少occupancy、signal、support和可选SNR。每个子块独立声明block_type、required/optional、offset、压缩前后长度、codec_id、transform_id、checksum_type和checksum。允许同一HISS内不同子块使用不同codec，必须支持RAW。具体默认codec、transform和阈值需C++实验后由用户确认。
-
-## SNR
-
-每点只保存Tile局部 `local_ipix:uint32` 和 `snr:float32`；估计器及窗口尺度存子块级元数据。
+HISS_VERIFY必须遍历全部Tile，校验Header、目录、required子块、offset/size、checksum、occupancy、signal/support/SNR长度、dtype、metadata、Reader结果和写前参考摘要。只找到一个非零Tile不得判定完整。

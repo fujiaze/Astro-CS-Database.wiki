@@ -1,23 +1,17 @@
-# Phase1验收
+# 本轮验收
 
-所有正式证据必须来自同一个 `main` HEAD。
+## JSON入口
 
-## PRECISE
+运行命令只有`orchestrator.exe <json>`；无REPL、run/run-batch、复杂科学子命令或CLI覆盖；有正式Schema，未知字段和错误组合拒绝；路径相对JSON目录；模板可直接复制。
 
-固定矩阵至少覆盖：0.1″、1″、10″、1′、1°；pixfrac 0.1、0.25、0.5、1.0；赤道、中纬、近极、极点附近、RA跨0、HEALPix base-face和Tile边界；TAN、旋转/剪切CD和代表性SIP；相切、跨多个像素和跨Tile场景。
+## Python
 
-记录drop_area_reference、drop_area_computed、raw_sum_overlap、raw_area_abs/rel_err、candidate false negatives/positives、normalization_factor和post-normalization flux error。
+生产Python wrapper/adapter/CLI为0；保留Python都有非生产标记；无Python环境仍可运行生产编排器。
 
-硬门：解析/独立参考相对误差目标 `<1e-10`；候选false negatives为0；无崩溃、NaN、Inf；不得缩减矩阵或降低阈值。
+## 真双精度
 
-## HISS
+FP32各阶段真实binary32，FP64各阶段真实binary64；类型证据自动生成；FP64日志不得再出现data float32；FP32 Drizzle不得用double累计；HISS/Reader/Browser/SNR对称支持两种dtype。
 
-FULL/BITMAP/SPARSE全部roundtrip；float32 signal位级一致；support和occupancy一致；SNR和metadata一致；RAW及已实现codec完整往返；未知必需拒绝、未知可选跳过；损坏、截断、校验失败、原子替换和大于2GiB寻址通过。
+## 验证
 
-## 真实Phase1
-
-使用T1–T4代表性真实数据及银心三片完成完整链。未经当前明确授权，不运行完整710帧回归。
-
-## 性能
-
-功能闭合后才做剖析，不自动优化。报告各阶段wall/CPU、峰值RSS、I/O、Drizzle细分、HISS读写和Browser随机Tile。
+模块合成、组合链和一张单帧逐Gate通过；不运行第二张真实帧或批量。HISS执行全Tile验证。所有结果来自同一main HEAD，无BLOCKER才提交审核，但不得自行宣称整个Phase1完成。

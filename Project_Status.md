@@ -1,21 +1,16 @@
 # 项目状态
 
-Phase1尚未闭合。
+Phase1未闭合。
 
-## 当前优先级
+## 已确认
 
-1. 取缔生产子模块Python封装；
-2. 建立编排器唯一入口；
-3. 全链路FP32/FP64；
-4. 合成数据逐模块验证；
-5. 单帧真实数据逐段验证；
-6. PRECISE、HISS、Reader和Browser闭合；
-7. 性能剖析。
+- C++编排器能执行一张单帧到HISS；
+- SNR实际运行；
+- HISS已有float32/float64 signal原型；
+- Drizzle约183～191秒，是主要瓶颈。
 
-## FAST
+## BLOCKER
 
-暂停，仅保留Git历史和研究报告，不进入生产构建。
+JSON唯一入口、生产Python清理、真正双精度、Browser FP64、完整HISS_VERIFY、SNR点丢失、PRECISE双精度矩阵、文档一致性均未完成。
 
-## ACR
-
-严格隔离，不读取、不修改、不合并。
+本包审核通过后继续Phase1科学闭合。Phase1基本闭合后进入性能优化，再介入ACR。

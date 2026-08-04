@@ -1,26 +1,18 @@
 # AstroCS Wiki
 
-本Wiki是唯一权威设计与状态来源。
+本Wiki是项目设计、接口、科学语义、工程状态和验收标准的唯一权威来源。根README仅作为入口与导航，不得再声明自己为SSOT。
 
 ## 当前阶段
 
-Phase1继续闭合，但执行方式改为：
+Phase1架构纠正，尚未闭合：
 
-合成数据逐模块  
-→ 合成数据组合链  
-→ 单帧真实数据  
-→ HISS Reader/Browser  
-→ 性能剖析
+1. 编排器单JSON入口；
+2. 删除生产Python封装；
+3. 真正全链路FP32/FP64；
+4. 合成数据逐模块；
+5. 单帧逐Gate；
+6. PRECISE、HISS、Reader和Browser科学闭合；
+7. Phase1基本闭合后再性能优化；
+8. 性能内核冻结后才介入ACR。
 
-当前不运行批量真实数据，不运行710帧回归。
-
-## 唯一生产入口
-
-所有正式Stage1运行只能通过编排器入口完成。子模块不再提供生产Python封装或独立Python CLI。
-
-## 精度模式
-
-- 默认：IEEE 754 binary32，全链路FP32；
-- 高精度：IEEE 754 binary64，全链路FP64。
-
-FAST暂停；ACR独立。
+FAST保持暂停。

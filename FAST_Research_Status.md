@@ -1,7 +1,3 @@
-# FAST Drizzle研究状态
+# FAST状态
 
-FAST暂停，不进入本轮Phase1生产代码。旧FAST分支在历史归并后删除，commit通过main的merge祖先链继续可追溯。
-
-已知：局部gnomonic平面裁剪路线在高NSIDE没有明显减少主要计算，在低NSIDE大像素场景球面误差过大，不适合作为正式主路线。
-
-未来只在Phase1闭合后研究块级WCS/SIP复用、HEALPix几何缓存、Tile批处理、子像素相位/权重LUT、常见拓扑专用路径、SIMD/GPU和可验证PRECISE回退。
+FAST暂停。旧进度只保存在Git历史和研究报告。本轮不编译、不修改、不测试、不接入编排器。Phase1基本闭合并完成细粒度剖析后，再研究HEALPix face、图块映射、缓存、查表和PRECISE回退方案。
