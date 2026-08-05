@@ -24,3 +24,23 @@
 - Agent 不得阶段性停下等待确认，除非触发本包定义的停止条件；
 - 所有外部进程、网络、构建、长耗时操作必须设置明确超时；
 - 必须保留并优先使用 `source/tools/astro_toolkit.py` 及其相关本地工具链，不得遗忘或删除。
+
+## 2026-08-05 Drizzle Phase1 冻结闭合（最终）
+
+- 冻结控制包: `AstroCS_Drizzle_Phase1_Final_Freeze_Pack_2026-08-05`
+  （SHA256 2496db457f1bb73404155851a5436f6d419d7ba59155943ae75d71cc44a1567b）
+- 执行于 main（不开分支），未触碰 ACR / FAST / Stage2
+- 合成验收（代表点，避免暴力矩阵）：
+  - 候选 false negative = 0（9003/9003）
+  - coverage/hole Oracle: false hole=0, false fill=0
+  - 采样率 0.1~10"/px 代表点（含对应 NSIDE）FP64 闭合 <1e-6
+  - pixfrac 主域 0.6/0.8/1.0 + 扩展 0.5/0.25/0.1 闭合 <1e-6
+  - 视场代表点（小/中/宽 15° 边缘 patch）
+  - Sphere→Plane 双向底层：TAN 坐标往返 3.9e-11 px，leaf 覆盖一致
+  - HISS Writer/Reader 往返 63320 leaf signal 全一致
+- 性能：完整真实单帧（4500×3600 @ NSIDE=65536, pixfrac=0.8）
+  Drizzle PRECISE CPU = **28.6s**（硬门 ≤60s，目标 ≤30s）
+- 真实单帧集成：Stage1 一次运行 exit=0，HISS_VERIFY 285/285 Tile 通过
+  （完整真实帧历史 3 次 + 本轮 1 次 = 4 次，如实计数）
+- 结论：**Phase1 基础算法（Drizzle/HISS 单帧球面投影）闭合**，
+  可进入下一阶段；Phase2/Phase3 不在本轮范围
