@@ -1,17 +1,49 @@
-# 本轮验收
+# 本轮验收门禁
 
-## JSON入口
+## A：非Drizzle短闭合
 
-运行命令只有`orchestrator.exe <json>`；无REPL、run/run-batch、复杂科学子命令或CLI覆盖；有正式Schema，未知字段和错误组合拒绝；路径相对JSON目录；模板可直接复制。
+- FP32/FP64到NSIDE全部合成测试通过；
+- FP32 NSIDE不再丢WCS；
+- 上游真正双精度；
+- SNR逐点对账；
+- HISS SNR/metadata双dtype；
+- Browser tiny HISS双dtype；
+- 不运行完整Drizzle。
 
-## Python
+## B：Drizzle科学门
 
-生产Python wrapper/adapter/CLI为0；保留Python都有非生产标记；无Python环境仍可运行生产编排器。
+- L0固定矩阵通过；
+-候选false negatives=0；
+-raw overlap不被归一化掩盖；
+-FP64严格参考门；
+-FP32误差分布和ULP报告；
+-无NaN/Inf；
+-不改变累计通量、support、pixfrac、NSIDE和NESTED语义。
 
-## 真双精度
+## C：Drizzle性能门
 
-FP32各阶段真实binary32，FP64各阶段真实binary64；类型证据自动生成；FP64日志不得再出现data float32；FP32 Drizzle不得用double累计；HISS/Reader/Browser/SNR对称支持两种dtype。
+在同一机器、同一编译器、同一输入下：
 
-## 验证
+- 1024×1024 FP32相对当前实现至少8倍加速；
+- 1024×1024 FP64至少5倍加速；
+- 预计完整FP32 Drizzle计算不超过60秒为目标；
+- 未达到60秒但已至少5倍加速时不得宣称最终完成，只能提交继续优化；
+- 峰值RSS必须实测并显著低于当前多hash结构；
+- 只有通过小图门后允许一次完整FP32。
 
-模块合成、组合链和一张单帧逐Gate通过；不运行第二张真实帧或批量。HISS执行全Tile验证。所有结果来自同一main HEAD，无BLOCKER才提交审核，但不得自行宣称整个Phase1完成。
+## D：最终一次完整FP32
+
+- 仅运行一次；
+- 输出科学摘要与旧PRECISE参考一致；
+- Drizzle计算硬上限90秒；
+- 目标60秒；
+- HISS完整验证通过；
+- 不运行完整FP64。
+
+## E：治理
+
+- ACR SHA不变；
+- FAST和Stage2不动；
+- astro_toolkit使用；
+- main单线；
+- 所有外部进程有timeout。

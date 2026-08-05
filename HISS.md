@@ -1,7 +1,17 @@
 # HISS
 
-模式相关字段至少包括signal dtype、SNR value dtype、precision_mode和numeric_schema_version。support仍为uint8，occupancy与索引仍为整数。
+HISS语义保持不变。
 
-Reader必须提供FP32/FP64对称的tile读取和pixel查询。Browser读取文件dtype并调用对应API，不得把FP64静默转换成FP32。
+本轮补齐：
 
-HISS_VERIFY必须遍历全部Tile，校验Header、目录、required子块、offset/size、checksum、occupancy、signal/support/SNR长度、dtype、metadata、Reader结果和写前参考摘要。只找到一个非零Tile不得判定完整。
+- signal_dtype；
+- snr_dtype；
+- metadata_float_dtype；
+- numeric_schema_version；
+- FP32/FP64对称Reader；
+- Browser实际dtype路径；
+- 写前/写后科学摘要。
+
+无SNR子块的Tile是合法NOT_PRESENT，不应记录成读取失败。存在但损坏的SNR子块必须硬失败。
+
+PRECISE重构后Writer应接受已完成的Tile累加块直接流式写入，避免全局leaf map。

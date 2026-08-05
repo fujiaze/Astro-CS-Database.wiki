@@ -1,7 +1,30 @@
 # PRECISE Drizzle
 
-PRECISE是唯一生产几何路径，FAST暂停。
+PRECISE是当前唯一生产Drizzle路径。FAST暂停。
 
-FP32模式的WCS/SIP、边界、球面裁剪、面积和累计均为binary32；FP64对应全部为binary64。不得共享固定double内核后只改变输出类型。
+## 科学语义不变
 
-固定几何矩阵分别运行两种模式，报告raw overlap、drop area、candidate false negatives、flux closure、ULP、绝对/相对误差和NaN/Inf。FP64执行既定严格门；FP32门限基于binary32实验分布提交审核，不得自行冻结。
+\[
+F_p=\sum_j L_jrac{a_{jp}}{A_{j,drop}}
+\]
+
+support继续由真实球面重叠面积计算。
+
+## 性能重构原则
+
+本轮不采用降低精度的FAST近似，而是消除参考实现中的重复计算与低效数据结构：
+
+1. 以NESTED父Tile为累加单位；
+2. 每线程处理连续源图像条带，保持空间局部性；
+3. thread-local结构只以parent tile为key，不以每个leaf ipix为hash key；
+4. Tile内部用连续typed数组按local_ipix直接寻址；
+5. merge按Tile执行，不逐个hash key合并；
+6. release路径仅保留signal和support所需累计；
+7. pixfrac=1提供共享顶点行精确快速路径；
+8. 其他pixfrac使用批量WCS，不在内环分配vector；
+9. 候选生成与球面重叠分别剖析；
+10. HISS按Tile直接流式写入，不先构造全局6159万项map。
+
+## 精度
+
+FP32和FP64必须是真正两套Scalar实例。不得继续共享固定double几何。

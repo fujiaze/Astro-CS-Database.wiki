@@ -1,10 +1,32 @@
 # 验证策略
 
-当前禁止批量真实数据。
+## 非Drizzle模块
 
-1. 每个模块分别执行FP32/FP64类型与ABI合成测试；类型证据由运行时探针或编译期断言自动生成。
-2. 执行Calibration、PSF、Gaia、SNR、NSIDE、PRECISE和HISS科学合成测试。
-3. 执行合成组合链，比较中间块。
-4. 使用同一张真实单帧逐Gate运行read、calibrate、platesolve、psf、photometric、snr、drizzle、hiss_verify、browser_verify。
+只使用：
 
-每个Gate单独JSON、返回码、日志和产物哈希。上一Gate失败不得继续宣称全链成功。
+- 确定性合成数据；
+- `stop_after=read...nside`；
+- tiny synthetic HISS；
+- Browser核心或无头测试。
+
+禁止为了验证上游模块运行完整Drizzle。
+
+## Drizzle开发测试层级
+
+### L0：几何单元
+
+16×16到128×128合成图，覆盖精度、候选零漏选和通量闭合。
+
+### L1：性能微基准
+
+256×256、512×512和1024×1024，固定代表性TAN-SIP与NSIDE。每个版本最多运行三次，报告中位数。
+
+### L2：真实单帧裁剪
+
+从同一张已授权单帧选取1024×1024固定裁剪，FP32与FP64各一次科学比较。
+
+### L3：完整单帧
+
+只有当L1投影和L2结果通过性能门后，允许一次完整4500×3600 FP32运行。
+
+本轮不得进行完整FP64单帧，也不得重复完整FP32。

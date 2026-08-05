@@ -1,18 +1,25 @@
 # AstroCS Wiki
 
-本Wiki是项目设计、接口、科学语义、工程状态和验收标准的唯一权威来源。根README仅作为入口与导航，不得再声明自己为SSOT。
+本Wiki是项目设计、接口、科学语义、状态和验收门禁的唯一权威来源。
 
 ## 当前阶段
 
-Phase1架构纠正，尚未闭合：
+Phase1进入：
 
-1. 编排器单JSON入口；
-2. 删除生产Python封装；
-3. 真正全链路FP32/FP64；
-4. 合成数据逐模块；
-5. 单帧逐Gate；
-6. PRECISE、HISS、Reader和Browser科学闭合；
-7. Phase1基本闭合后再性能优化；
-8. 性能内核冻结后才介入ACR。
+**非Drizzle短闭合 + PRECISE性能重构。**
 
-FAST保持暂停。
+先以廉价测试闭合JSON、双精度上游、SNR、NSIDE、HISS和Browser；随后优化PRECISE数据结构与内环。
+
+当前禁止：
+
+- 批量真实数据；
+- 反复完整单帧Drizzle；
+- FAST；
+- ACR接入；
+- Stage2。
+
+## 唯一生产入口
+
+```text
+orchestrator.exe <stage1.json>
+```

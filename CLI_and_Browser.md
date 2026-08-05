@@ -1,5 +1,11 @@
 # CLI与Browser
 
-CLI是低层确定性计算框架。未来GUI负责文件组织、匹配、警告和编排。CLI接受明确输入、返回稳定错误码、输出结构化日志、不静默改变科学参数；正式Stage1只生成已完成Gaia测光校准的HISS。
+正式科学入口仍为：
 
-Browser用于检查signal、support、稀疏SNR、metadata、no-data、坐标方向、Tile接缝和局部数值。必须按需读取Tile子块，首次打开不得加载整文件；查询数值必须与Reader直接结果一致。
+```text
+orchestrator.exe <stage1.json>
+```
+
+Browser双精度验证使用tiny synthetic HISS完成，不得为Browser测试重新运行完整Drizzle。
+
+Qt/Core必须根据文件dtype选择FP32或FP64 Tile、query和拉伸缓冲。显示最终8bit图像可以量化，但权威读取、统计和查询不得先降为float32。
