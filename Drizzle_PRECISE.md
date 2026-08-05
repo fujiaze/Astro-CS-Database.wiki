@@ -1,5 +1,11 @@
 # PRECISE Drizzle
 
+> **2026-08-05 冻结取代**：本文档的精度/支持域/验收语义已由
+> [Phase1_Drizzle_Freeze_Spec](Phase1_Drizzle_Freeze_Spec) 与
+> [Phase1_Drizzle_Acceptance_Spec](Phase1_Drizzle_Acceptance_Spec) 取代
+> （内部关键几何统一 FP64，数据面支持 FP32/FP64，支持 Sphere→Plane 双向底层）。
+> 本文保留为历史实现参考。
+
 PRECISE是当前唯一生产Drizzle路径。FAST暂停。
 
 ## 科学语义不变

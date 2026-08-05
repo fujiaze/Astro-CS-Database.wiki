@@ -1,5 +1,9 @@
 # 本轮验收门禁
 
+> **2026-08-05 冻结取代**：Drizzle Phase1 最终验收清单见
+> [Phase1_Drizzle_Acceptance_Spec](Phase1_Drizzle_Acceptance_Spec) 与
+> 控制包 ACCEPTANCE_CHECKLIST；本文保留为 PRECISE 收尾历史门禁参考。
+
 ## A：非Drizzle短闭合
 
 - FP32/FP64到NSIDE全部合成测试通过；

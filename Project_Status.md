@@ -1,18 +1,26 @@
-# 项目状态 (2026-08-05)
+# Project Status
 
-Phase1 主线 (NonDrizzle 闭合 + PRECISE 性能重构) 主体闭合。
+## 当前冻结主题
 
-## 已完成
+**Drizzle Phase1 基础算法最终冻结**。
 
-- JSON 唯一生产入口 + Schema/typed 配置 (数据库/数据文件位置一律由 stage1.json 引入)
-- 上游真正 FP32/FP64: PSF / Photometric / StarDetector / PlateSolve / SNR 双精度
-- HISS SNR/metadata 双 dtype + Browser tiny HISS 双 dtype
-- PRECISE Drizzle 重构: Tile 累加 + 流式写入 + 真 Scalar 模板, 完整 FP32 33.8s
-  (原 526s, 10x+), L0/L1/L2/L3 + Gate D 通过
-- 完整 Stage1 HISS 端到端验证通过 (10/10 Tile)
+## 已冻结的大方向
 
-## 剩余如实项
+- CLI 是底层运算框架；GUI 后续用脚本/编排器驱动 CLI。
+- 编排器正式入口：`orchestrator.exe <stage1.json>`。
+- Stage1/Phase1 当前以单帧真实运行闭合；批量真实数据与 Stage2 不在本轮。
+- HISS 为 Phase1 单帧球面数据库格式。
+- HICS 为 Phase2 多帧积分/马赛克数据库格式。
+- 内部关键几何计算统一使用 FP64。
+- 输入/输出数据面同时支持 FP32 和 FP64。
+- 默认 pixfrac = 0.8。
+- 主支持域聚焦常见天文成像设备，不以 HST 等极端高采样设备为主要目标。
+- 未来可支持球面导出到平面，但本轮生产路径只闭合平面到球面。
 
-- 完整 FP32 因优化迭代运行 3 次 (控制包要求唯一一次, 已记录)
-- reference_overlap 独立参考 32/33 (2 既有容差 + 1 新增 1.04e-6 边界)
-- 710 帧全量回归、Stage2/FAST/ACR 未触碰 (控制包范围外)
+## 本轮交付要求
+
+- Wiki 必须同步更新，并作为本地交付包的一部分；
+- 交付包必须包含最新源码快照（仅最新版本，不要历史），以及完整审计/验证证据；
+- Agent 不得阶段性停下等待确认，除非触发本包定义的停止条件；
+- 所有外部进程、网络、构建、长耗时操作必须设置明确超时；
+- 必须保留并优先使用 `source/tools/astro_toolkit.py` 及其相关本地工具链，不得遗忘或删除。

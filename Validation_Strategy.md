@@ -1,5 +1,10 @@
 # 验证策略
 
+> **2026-08-05 冻结取代**：严格科学验收以合成真值数据为主（分层框架
+> A/B/C/D、候选 FN=0、coverage/false hole Oracle、主支持域代表点），
+> 见 [Phase1_Drizzle_Acceptance_Spec](Phase1_Drizzle_Acceptance_Spec)。
+> 真实 testdata 仅作辅助/性能/集成验证，不得作为严格真值来源。
+
 ## 非Drizzle模块
 
 只使用：
