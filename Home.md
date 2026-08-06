@@ -1,28 +1,17 @@
-# AstroCS Wiki Home
+# AstroCS Wiki
 
-本 Wiki 是 AstroCS 项目的唯一权威标准。README 只做入口与导航，不再另立权威语义。
+本Wiki是项目唯一权威标准。
 
-当前冻结对象：**Phase1 基础算法中的 Drizzle / HISS 单帧球面投影模块**。
+## 阶段边界
 
-## 当前项目阶段
+- Phase1：单帧平面图像通过Drizzle投影到HEALPix，输出HISS。
+- Phase2：多帧HISS积分到HICS并形成球面马赛克。
+- Phase3：从球面数据库选区并导出到平面或其他产品。
 
-- **Phase1**：单帧平面图像 → HEALPix 球面 → HISS 单帧文件。
-- **Phase2**：多帧积分到 HICS，并完成马赛克、排异、权重整合、背景/梯度统一。
-- **Phase3**：从球面数据库选区并导出回平面坐标系或其他产品格式。
+Phase1生产主线是Plane → Sphere；Drizzle核心必须同时支持Sphere → Plane，但Phase1不负责完整Phase3产品界面。
 
-## 重要边界
+## 当前状态
 
-1. Phase1 生产流程当前只要求 **平面 → 球面** 路径闭合。
-2. Drizzle 算法本身必须具备 **双向能力**：
-   - 平面 → 球面（当前主线）
-   - 球面 → 平面（为后续导出能力预留并冻结接口/语义）
-3. Phase1 不负责多帧叠加，不负责最终导出产品，但算法设计不得把反向导出能力堵死。
-4. 真实 testdata 只能辅助检查，**严格科学验收必须依赖合成真值数据**。
+Phase1尚未闭合。PRECISE几何核心已经达到可用性能，但反向Drizzle、科学验收和HISS I/O仍有最终BLOCKER。
 
-## 本轮目标
-
-尽快结束 Phase1 基础算法阶段：
-
-- 冻结 Drizzle 语义、支持域、验收门、性能门和交付结构；
-- 让 Agent 直接在 main 上完成最后修正和验证；
-- 完成后只可宣称“Phase1 基础算法闭合/冻结可进入下一阶段”，不得自行扩展到 ACR、FAST 或 Stage2。
+本轮通过审核后，才可宣布Phase1基础算法闭合并准备下一阶段。
