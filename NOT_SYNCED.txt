@@ -1,6 +1,0 @@
-NOT_SYNCED
-
-2026-08-06: github.com git 端点 TLS 握手持续故障 (schannel/openssl 均失败,
-gh API 可达但不支持 push), 本 wiki 提交 (Phase1 未闭合状态 + Numeric_Precision
-最终语义 + HISS_IO_Performance) 尚未推送到远程。
-网络恢复后执行: git -C AstroCS.wiki push origin
