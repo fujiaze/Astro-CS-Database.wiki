@@ -2,44 +2,45 @@
 
 ## 定位
 
-用于后续Phase3区域导出，也可作为底层双向重投影能力。本轮只冻结算法库和基础API，不开发完整Phase3产品界面。
+用于后续Phase3区域导出，也作为Drizzle底层双向重投影能力。Phase1只冻结算法库和正式API，不开发完整Phase3产品界面。
 
-## 禁止替代
+## 球面面积规则
 
-不得使用：
+- HEALPix leaf使用真实/采样球面footprint；
+- pixfrac沿球面向leaf中心收缩；
+- 目标平面像素通过WCS/SIP形成球面footprint；
+- 权重只由球面overlap面积决定；
+- 禁止使用目标投影平面的二维面积代替球面面积。
 
-- 最近邻；
-- 双线性；
-- Lanczos；
-- 只采样HEALPix中心；
-- 目标平面2D面积作为球面权重。
+## HISS signal/support语义
 
-## HISS部分覆盖限制
+HISS保存：
 
-HISS只保存leaf级support比例，不保存覆盖子形状。对partial support的反向导出采用“覆盖在leaf内均匀分布”假设，并必须在文档和输出provenance中说明该近似。
+- `signal`：该leaf已覆盖区域中的累计通量；
+- `support=f`：leaf被覆盖的面积比例。
 
-## 正式实现 (2026-08-06 签字修正)
+HISS不保存覆盖子形状，因此反向导出只能采用：
 
-- `healpix_drizzle/reverse_drizzle.{h,cpp}` 已加入正式 DLL (Makefile SRCS)；
-- 正式 C ABI: `hp_drizzle_reverse_run` + `hp_drizzle_reverse_capability` (0x3f) +
-  `hp_drizzle_reverse_version` (1.0.0)；
-- 球面面积语义: HEALPix leaf 边界自适应细分 + pixfrac slerp 球面收缩 +
-  target pixel 球面 footprint (WCS/SIP 自适应边细分) + 球面 overlap
-  (目标扇形剖分 + S-H 裁剪 + Girard)；
-- signal 按球面面积比例分配; support 按均匀覆盖假设影响 coverage
-  (HISS signal 已含 sumFlux, 不重复计入)；
-- FP32→FP32 真实 float 累计; FP64→FP64 double 累计；
-- 输入严格校验 (nside 2次幂/范围, NESTED, pixfrac∈(0,1], WCS 物理范围,
-  长度一致, ipix 越界/重复, support∈[0,1], 单 signal)；
-- 统计字段: n_source_leaf / n_target_pixel_touched / n_candidates /
-  n_overlaps / total_signal_in/out / total_covered_area_in/out /
-  invalid / nonfinite / skipped。
+> 覆盖在leaf内部均匀分布的期望值假设。
 
-## 验收 (2026-08-06)
+令收缩后的源drop面积为`A_drop`，与目标平面像素的球面重叠面积为`a`，则：
 
-- 解析球面科学矩阵 30/30: 常数场信号误差 4e-9, 梯度 7.5e-6, 高斯源 6.4e-5,
-  负值 1.2e-4; partial_support coverage 减半精确; fp32/fp64 一致 2e-7;
-- DLL C ABI 8/8 (含 FP32 真实路径非全零, 非法输入拒绝);
-- 独立 edge-cross/sliver Oracle: 124 真相交 (含 1e-8~1e-4 sliver) 0 漏报;
-- 正向冻结回归: 候选 9003 / 独立 Oracle 5502 / 冻结 42 / 科学 13 /
-  矩阵 180 / L0 16 / L2 5 全部零失败。
+```text
+output_signal += signal × a / A_drop
+output_covered_area += f × a
+output_support = output_covered_area / target_pixel_area
+```
+
+解释：
+
+- 假设覆盖部分在leaf内均匀分布；
+- 被覆盖区域的平均表面亮度为`signal/(f×A_drop)`；
+- 期望被覆盖的重叠面积为`f×a`；
+- 两者相乘后，输出signal中的`f`约掉；
+- support只影响输出coverage，不重复缩放signal。
+
+该公式是唯一权威语义，取代旧的“signal除以support后对完整overlap积分”公式。
+
+## 已知限制
+
+support为uint8量化时，极小覆盖可能量化为0而signal仍非零。反向导出应保留signal，并在provenance中说明coverage量化不确定性；Phase2/HICS应优先保存更高精度coverage。
