@@ -42,5 +42,10 @@
   Drizzle PRECISE CPU = **28.6s**（硬门 ≤60s，目标 ≤30s）
 - 真实单帧集成：Stage1 一次运行 exit=0，HISS_VERIFY 285/285 Tile 通过
   （完整真实帧历史 3 次 + 本轮 1 次 = 4 次，如实计数）
+- 补充闭合（checklist 补齐）：
+  - Browser 路径：healpix_browser_qt 构建成功并加载 HISS（nside=65536,
+    pixfrac=0.8）通过
+  - 科学保真（Layer B）：均匀背景表面亮度 rel_std 2.4e-6、点源总通量
+    rel 2.8e-10、梯度背景闭合 7e-11（冻结验收 42/42）
 - 结论：**Phase1 基础算法（Drizzle/HISS 单帧球面投影）闭合**，
   可进入下一阶段；Phase2/Phase3 不在本轮范围
