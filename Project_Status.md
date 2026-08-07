@@ -1,35 +1,17 @@
 # Project Status
 
-## Phase1基础算法状态
+## Phase1状态
 
-**已闭合。**
+**重新打开：等待数据流最终验证。**
 
-签字依据：
+Drizzle科学核心、HISS I/O和完整Stage1性能已有通过证据，但本次独立数据流审核发现：
 
-- Plane → Sphere PRECISE科学门通过；
-- Sphere → Plane球面面积Drizzle正式DLL/API通过；
-- 独立候选Oracle零漏选；
-- 主支持域与节点余量通过；
-- FP32/FP64数据面通过；
-- HISS Writer/Reader/Verify通过；
-- 单JSON编排器通过；
-- 最终完整FP32 Stage1：
-  - PRECISE core 30.556s；
-  - HISS write 10.7s；
-  - HISS verify 0.789s；
-  - DRIZZLE stage 41.258s；
-  - Stage1 wall 50.37s；
-  - 285/285 Tile。
+- PipelineFrame cache畸形输入可触发约16 GiB异常分配；
+- cache失败加载会破坏原Frame；
+- block move接口类型验证不一致；
+- FP64星点数据被缩窄并丢失饱和列；
+- FP64 SNR来源仍为float；
+- RAW SNR模型存在未对齐读取；
+- 活动配置目录仍混有旧Schema配置。
 
-core 30s目标超出0.556s，但满足60s硬门，不阻止冻结。
-
-## 后续边界
-
-Phase1闭合不等于自动进入ACR或Stage2。下一阶段必须由新的审核与工程控制包冻结：
-
-1. Phase1剩余非基础集成问题；
-2. 细粒度性能热点；
-3. ACR接入接口；
-4. Phase2/HICS设计。
-
-本轮不得自行推进上述工作。
+在这些BLOCKER修复并完成本Wiki规定的合成/真实数据矩阵前，不得将Phase1标记为彻底冻结。
