@@ -1,5 +1,8 @@
 # HISS
 
+> **DEPRECATED (Phase1 V4)**：HISS 不再是 Phase1 生产主产物。生产链为
+> `Drizzle → AIO → HiPS 1.4`（signal/support 图像 + SNR Catalogue），
+> 本页仅保留历史格式语义供 legacy 对比（`validation.legacy_hiss_compare=true`）。
 HISS语义保持不变。
 
 本轮补齐：
