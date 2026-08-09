@@ -21,4 +21,4 @@ PHASE1_DATASET_DOMAIN = WAITING_T1（仅缺 T1 真实数据，外部阻塞）
 HISS = DEPRECATED
 ```
 
-不宣称完整 `PHASE1 = FROZEN`；T1 数据补齐并补测后才升级。详细状态见 Project_Status。
+不宣称 PHASE1 全量冻结（FROZEN）；T1 数据补齐并补测后才升级。详细状态见 Project_Status。
