@@ -35,6 +35,6 @@ HISS = DEPRECATED
 ```
 
 T1 代表数据集（Light + masterBias/Dark/Flat + 素材说明）由用户补充后，即可运行
-T1 full frame to NSIDE + 1024² crop 并升级为 `PHASE1 = FROZEN`。
+T1 full frame to NSIDE + 1024² crop 并升级为 PHASE1 全量冻结（FROZEN）状态。
 
 详细证据见 `Phase1_Final_Signoff_V5_Status`。

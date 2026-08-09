@@ -55,5 +55,5 @@ PHASE1_DATASET_DOMAIN = WAITING_T1
 ```
 
 未来用户提供 T1（Light + masterBias/Dark/Flat + 素材说明）后运行
-T1 full frame to NSIDE + 1024² crop，即可升级为 `PHASE1 = FROZEN`。
+T1 full frame to NSIDE + 1024² crop，即可升级为 PHASE1 全量冻结（FROZEN）状态。
 未触碰：ACR（SHA 不变）、FAST、Stage2。astro_toolkit.py 保留。
