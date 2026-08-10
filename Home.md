@@ -1,24 +1,79 @@
 # AstroCS Wiki
 
-本Wiki是项目唯一权威标准。
+本 Wiki 是项目唯一权威标准。
 
 ## 阶段边界
 
-- Phase1：单帧平面图像通过Drizzle投影到HEALPix，输出 IVOA HiPS（signal/support + SNR Catalogue 三子产品；HISS 已 DEPRECATED，仅 legacy 对照）。
-- Phase2：多帧球面帧积分到 HICS 并形成球面马赛克（Stage2 未完成，本轮未触碰）。
-- Phase3：从球面数据库选区并导出到平面或其他产品。
+### Phase1 — 单帧球面标准化
 
-Phase1生产主线是Plane → Sphere；Drizzle核心必须同时支持Sphere → Plane，但Phase1不负责完整Phase3产品界面。
+```text
+FITS
+→ Calibration
+→ Star/PSF
+→ PlateSolve
+→ DR3SP Photometric
+→ SNR
+→ Plane→Sphere PRECISE Drizzle
+→ IVOA HiPS
+```
+
+Phase1正式产物：
+
+- signal Image HiPS；
+- support Image HiPS；
+- SNR Catalogue HiPS；
+- provenance/manifest。
+
+HISS 已 DEPRECATED，仅 legacy validation。
+
+### Phase2 — 球面马赛克建模、排异与叠加
+
+Phase2 不再使用 HICS 作为正式设计。
+
+```text
+Phase1 HiPS × N
+→ 最大 coverage union
+→ union 内稀疏光度控制点
+→ ONE UnifiedPhotometricModel
+→ 动态内存工作块
+→ 输入帧校准到统一模型
+→ iterative rejection
+→ SNR/support/quality weighted integration
+→ IVOA HiPS Mosaic
+```
+
+核心创新：
+
+> 在梯度形状与 SNR 定义解耦的前提下，使用 SNR/uncertainty 作为控制点可信度，
+> 从稀疏球面光度控制点联合建立统一光度模型；低 SNR 数据不得把高 SNR 数据拉偏。
+
+模型可以：
+
+- sparse 持久化并在线求值；
+- dense materialize 后写临时缓存；
+- 两者必须数值等价。
+
+### Phase3 — 球面到平面产品
+
+从最终球面 HiPS/内部球面数据选区，经 Sphere→Plane PRECISE 路径输出二维产品。
 
 ## 当前状态
-
-Phase1 最终签字 V5/V6 归档后：
 
 ```text
 PHASE1_CODE_FREEZE = PASS
 HIPS_PRODUCTION = PASS
-PHASE1_DATASET_DOMAIN = WAITING_T1（仅缺 T1 真实数据，外部阻塞）
+PHASE1_DATASET_DOMAIN = WAITING_T1
 HISS = DEPRECATED
+
+ACR = MERGED_TO_MAIN
+
+PHASE2 = IMPLEMENTATION
 ```
 
-不宣称 PHASE1 全量冻结（FROZEN）；T1 数据补齐并补测后才升级。详细状态见 Project_Status。
+Phase2详情见：
+
+- `Phase2_Architecture`
+- `Phase2_Unified_Photometric_Model`
+- `Phase2_Block_Integration`
+- `Phase2_Rejection`
+- `Phase2_Validation`
